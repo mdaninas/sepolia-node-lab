@@ -1,0 +1,97 @@
+services:
+  geth:
+    image: ethereum/client-go:v1.17.11
+    container_name: geth
+    restart: unless-stopped
+    stop_grace_period: 3m
+    ports:
+      - "30303:30303/tcp"
+      - "30303:30303/udp"
+      - "127.0.0.1:8545:8545"
+    volumes:
+      - /mnt/state/geth:/data
+      - /mnt/ancient/geth:/ancient
+      - /opt/sepolia/jwt:/jwt:ro
+    command:
+      - --sepolia
+      - --datadir=/data
+      - --datadir.ancient=/ancient
+      - --history.chain=postmerge
+      - --history.logs.disable
+      - --history.transactions=90000
+      - --http
+      - --http.addr=0.0.0.0
+      - --http.vhosts=*
+      - --http.api=eth,net,web3
+      - --authrpc.addr=0.0.0.0
+      - --authrpc.port=8551
+      - --authrpc.vhosts=*
+      - --authrpc.jwtsecret=/jwt/jwt.hex
+      - --metrics
+      - --metrics.addr=0.0.0.0
+      - --metrics.port=6060
+
+  lighthouse:
+    image: sigp/lighthouse:v8.3.3
+    container_name: lighthouse
+    restart: unless-stopped
+    stop_grace_period: 1m
+    depends_on:
+      - geth
+    ports:
+      - "9000:9000/tcp"
+      - "9000:9000/udp"
+      - "9001:9001/udp"
+      - "127.0.0.1:5052:5052"
+    volumes:
+      - /mnt/ancient/lighthouse-hot:/data
+      - /mnt/ancient/lighthouse:/freezer
+      - /opt/sepolia/jwt:/jwt:ro
+    command:
+      - lighthouse
+      - bn
+      - --network=sepolia
+      - --datadir=/data
+      - --freezer-dir=/freezer/freezer_db
+      - --blobs-dir=/freezer/blobs_db
+      - --execution-endpoint=http://geth:8551
+      - --execution-jwt=/jwt/jwt.hex
+      - --checkpoint-sync-url=https://checkpoint-sync.sepolia.ethpandaops.io
+      - --http
+      - --http-address=0.0.0.0
+      - --metrics
+      - --metrics-address=0.0.0.0
+      - --metrics-port=5054
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    restart: unless-stopped
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    command:
+      - --path.rootfs=/host
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - /opt/sepolia/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  prometheus-data:
+  grafana-data:

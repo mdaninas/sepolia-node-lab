@@ -1,0 +1,10 @@
+[Unit]
+Description=Indexer Transfer token DANI
+After=docker.service
+
+[Service]
+EnvironmentFile=/etc/dani/indexer.env
+Type=oneshot
+User=muhdaninst
+WorkingDirectory=/home/muhdaninst/indexer
+ExecStart=/home/muhdaninst/indexer/venv/bin/python -u indexer.py

@@ -1,0 +1,14 @@
+[Unit]
+Description=API riwayat DANI
+After=docker.service
+
+[Service]
+EnvironmentFile=/etc/dani/indexer.env
+Type=simple
+User=muhdaninst
+WorkingDirectory=/home/muhdaninst/indexer
+ExecStart=/home/muhdaninst/indexer/venv/bin/uvicorn api:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

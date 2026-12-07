@@ -1,0 +1,20 @@
+# Rahasia
+.env
+*.env
+!.env.example
+jwt/
+*.hex
+
+# Data dan backup
+*.sql.gz
+*.tgz
+grafana-data/
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Lain-lain
+*.log
+*.bak
