@@ -1,0 +1,3 @@
+image: ethereum/client-go:stable
+storage: 2Gi
+devPeriod: 2

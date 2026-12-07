@@ -30,6 +30,7 @@ A hands-on lab for running an **Ethereum Sepolia full node** on Google Cloud, wi
 | `node/` | Docker Compose for Geth, Lighthouse, Prometheus, Grafana, node-exporter |
 | `indexer/` | ERC-20 `Transfer` event indexer, transfer-history API, table schema |
 | `systemd/` | Service and timer units for the indexer and the API |
+| `k8s/` | Geth `--dev` as a StatefulSet (`geth.yaml`) and a custom Helm chart (`geth-chart/`), tested on k3s |
 
 ## Design decisions
 
