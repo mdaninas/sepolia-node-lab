@@ -1,0 +1,39 @@
+logLevel: info
+database:
+  evmJsonRpcCache:
+    connectors:
+      - id: memori
+        driver: memory
+    policies:
+      - connector: memori
+        finality: finalized
+      - connector: memori
+        finality: unfinalized
+        ttl: 5s
+rateLimiters:
+  budgets:
+    - id: jatah-pengguna
+      rules:
+        - method: "*"
+          maxCount: 50
+          period: 1s
+projects:
+  - id: main
+    rateLimitBudget: jatah-pengguna
+    upstreams:
+      - id: node-sendiri
+        endpoint: http://geth:8545
+        evm:
+          chainId: 11155111
+      - id: publicnode
+        endpoint: https://ethereum-sepolia-rpc.publicnode.com
+        evm:
+          chainId: 11155111
+      - id: tenderly
+        endpoint: https://sepolia.gateway.tenderly.co
+        evm:
+          chainId: 11155111
+    networks:
+      - architecture: evm
+        evm:
+          chainId: 11155111

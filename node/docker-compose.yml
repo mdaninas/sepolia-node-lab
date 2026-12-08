@@ -92,6 +92,18 @@ services:
     volumes:
       - grafana-data:/var/lib/grafana
 
+  erpc:
+    image: ghcr.io/erpc/erpc:0.5.0
+    container_name: erpc
+    restart: unless-stopped
+    depends_on:
+      - geth
+    ports:
+      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:4001:4001"
+    volumes:
+      - /opt/sepolia/erpc.yaml:/erpc.yaml:ro
+
 volumes:
   prometheus-data:
   grafana-data:

@@ -57,3 +57,43 @@ A hands-on lab for running an **Ethereum Sepolia full node** on Google Cloud, wi
 ## Notes
 
 This is a learning project, not intended for production. The indexed token is a test token on Sepolia (`0xD2385318480C3e2E9661C2b2439B10Ed2deCEb52`).
+
+## RPC gateway (eRPC)
+
+The `gateway/` folder adds an [eRPC](https://github.com/erpc/erpc) gateway in front of the node. Applications talk to one endpoint (`127.0.0.1:4000/main/evm/11155111`); eRPC picks the upstream for each request.
+
+- **Upstreams:** the own Geth node (`geth:8545`, preferred because it is local), plus publicnode and Tenderly as public fallbacks.
+- **Failover:** tested by stopping Geth. Requests kept returning 200: first via retry to a public upstream, then by excluding the failed node entirely. Traffic returned to the own node automatically once it was back at head (lag 0).
+- **Cache:** in-memory. Finalized data is kept indefinitely, unfinalized data for 5 s. A repeated finalized-block request dropped from ~176 ms to ~2 ms.
+- **Rate limit:** 50 requests/s per project. Excess requests get JSON-RPC error `-32005` (HTTP 200).
+- **Monitoring:** Prometheus scrapes `erpc:4001`. `gateway/rpc-gateway-dashboard.json` is a Grafana dashboard with requests per upstream, cache hit ratio, rate-limit rejections per minute, and block lag per upstream.
+
+Files:
+
+| File | Purpose |
+|---|---|
+| `gateway/erpc.yaml` | eRPC config (upstreams, cache, rate limit), mounted at `/opt/sepolia/erpc.yaml` |
+| `gateway/rpc-gateway-dashboard.json` | Grafana dashboard (import via Dashboards → New → Import) |
+| `gateway/lalu-lintas.sh` | 15-minute synthetic traffic generator used to populate the dashboard |
+
+Note: rejections from the rate limiter are not counted in `erpc_network_request_received_total`; use `erpc_rate_limits_total` instead.
+
+## RPC gateway (eRPC)
+
+The `gateway/` folder adds an [eRPC](https://github.com/erpc/erpc) gateway in front of the node. Applications talk to one endpoint (`127.0.0.1:4000/main/evm/11155111`); eRPC picks the upstream for each request.
+
+- **Upstreams:** the own Geth node (`geth:8545`, preferred because it is local), plus publicnode and Tenderly as public fallbacks.
+- **Failover:** tested by stopping Geth. Requests kept returning 200: first via retry to a public upstream, then by excluding the failed node entirely. Traffic returned to the own node automatically once it was back at head (lag 0).
+- **Cache:** in-memory. Finalized data is kept indefinitely, unfinalized data for 5 s. A repeated finalized-block request dropped from ~176 ms to ~2 ms.
+- **Rate limit:** 50 requests/s per project. Excess requests get JSON-RPC error `-32005` (HTTP 200).
+- **Monitoring:** Prometheus scrapes `erpc:4001`. `gateway/rpc-gateway-dashboard.json` is a Grafana dashboard with requests per upstream, cache hit ratio, rate-limit rejections per minute, and block lag per upstream.
+
+Files:
+
+| File | Purpose |
+|---|---|
+| `gateway/erpc.yaml` | eRPC config (upstreams, cache, rate limit), mounted at `/opt/sepolia/erpc.yaml` |
+| `gateway/rpc-gateway-dashboard.json` | Grafana dashboard (import via Dashboards → New → Import) |
+| `gateway/lalu-lintas.sh` | 15-minute synthetic traffic generator used to populate the dashboard |
+
+Note: rejections from the rate limiter are not counted in `erpc_network_request_received_total`; use `erpc_rate_limits_total` instead.
